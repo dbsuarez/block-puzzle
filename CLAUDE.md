@@ -16,8 +16,9 @@ The checker has no dependencies. It extracts source by text markers and runs it 
 ## Files
 
 - `index.html` (~2 MB, ~8100 lines) — the whole main game in one inline `<script>`, plus CSS and UI markup. Several lines are huge embedded blobs: three.js (line ~408), `window.__PUZZLES__` (puzzle data), `window.__PIANO__` and `window.__SCREAM__` (base64 audio). Never read the file whole, and avoid printing those lines. Use grep with line numbers and `cut -c` to read it.
-- `bin.js` — the "bin stage" (rescue rounds inside the trash bin, the kiln and tiles, the bin's society of discarded blocks). It is lazy-loaded when the player reaches `BIN_UNLOCK_LEVEL` (20). `loadBinScript()` in `index.html` fetches it and runs it as a blob URL, with retries.
+- `bin.js` — the "bin stage" (rescue rounds inside the trash bin, the kiln and tiles, the bin's society of discarded blocks). It is lazy-loaded once the player is at `BIN_UNLOCK_LEVEL` or above. The original game uses 20; this copy sets it to 1, so the bin stage is open from the start. `loadBinScript()` in `index.html` fetches it and runs it as a blob URL, with retries.
 - `messages.js` — `blockPuzzleMessages`, the i18n catalog (`ko` is the fallback and source language; also `ja`, `en`, `zh-Hans`, `zh-Hant`). Values use `{name}` placeholders.
+- `manifest.webmanifest`, `sw.js`, `icons/` — make the game an installable, offline web app. `sw.js` precaches the game files. Files with `?v=N` are served from the cache forever. The page itself is served from the cache and refreshed in the background, so a pushed update appears on the second launch. The service worker is skipped under `file:`.
 - `game-i18n.js` — `createGameI18n()`, a generic helper shared with other games. It binds `data-i18n`, `data-i18n-aria-label`, `data-i18n-title`, and `data-i18n-content` attributes and stores the language choice under `bp.language`.
 
 ## Architecture
@@ -35,6 +36,6 @@ The checker has no dependencies. It extracts source by text markers and runs it 
 
 ## Conventions
 
-- **Cache busting.** Scripts and assets are referenced with `?v=N` (`messages.js?v=18`, `game-i18n.js?v=2`, `BIN_SCRIPT = 'bin.js?v=20'`, `favicon.png?v=1`). Bump the number when you change the file, or returning players keep the stale copy.
+- **Cache busting.** Scripts and assets are referenced with `?v=N` (`messages.js?v=18`, `game-i18n.js?v=2`, `BIN_SCRIPT = 'bin.js?v=20'`, `favicon.png?v=1`). Bump the number when you change the file, or returning players keep the stale copy. Also update the same URL in `PRECACHE` in `sw.js` and bump its `CACHE` name, or the installed app won't have the new file offline.
 - **User-facing text.** Add a key to every language in `messages.js`. Don't hardcode strings. Static markup keeps the Korean text inline as a pre-i18n fallback. In code, use `gameText.bind(element, key, values)` so the text re-renders when the language changes.
 - Comments are terse prose explaining intent. Code style is dense: many single-line functions, with short names in the puzzle and geometry code.

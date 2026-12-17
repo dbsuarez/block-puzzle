@@ -11,6 +11,7 @@
 <meta name="description" content="">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" data-i18n-content="game.title" content="블록 퍼즐">
 <meta property="og:description" content="">
@@ -7959,7 +7960,7 @@ canvas.addEventListener('webglcontextrestored', () => {
 
 /* ---------- 23. boot + loop ---------- */
 // The bin is available to everyone from this level onward, including returning players.
-const BIN_UNLOCK_LEVEL = 20;
+const BIN_UNLOCK_LEVEL = 1; // originally 20; unlocked from the start in this copy
 const BIN_SCRIPT = 'bin.js?v=20';
 const BIN_RETRY_MS = [1500, 4000, 10000];
 let binRequest = null, binRetryTimer = 0, binFailures = 0, binLoadLevel = 0, binTapAfter = 0;
@@ -8138,6 +8139,12 @@ window.__bp = { get rescue() { return binStage; }, meatTex: ci => meatTextures(c
   render() { renderer.render(scene, camera); } };
 
 })();
+</script>
+<script>
+// Offline cache for the installed app. Skipped when opened as a local file.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker unavailable', err)));
+}
 </script>
 </body>
 </html>
